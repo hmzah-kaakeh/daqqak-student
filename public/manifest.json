@@ -1,0 +1,19 @@
+{
+  "name": "طالب جامع الدقاق",
+  "short_name": "طالب الدقاق",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F9F2E6",
+  "theme_color": "#81383C",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
