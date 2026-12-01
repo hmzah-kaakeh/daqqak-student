@@ -255,7 +255,7 @@ async function apiPost(baseUrl, payload) {
 // ============================================================================
 // التطبيق الرئيسي: بوابة الطالب وولي الأمر
 // ============================================================================
-export default function App() {
+function StudentAppInner() {
   const gasUrl = HARDCODED_GAS_URL;
   const [portalData, setPortalData] = useState(() => {
     try { const s = safeStorage.get(PARENT_SESSION_KEY); return s ? JSON.parse(s).portalData : null; } catch { return null; }
@@ -269,6 +269,8 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [notifEnabled, setNotifEnabled] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [seenIds, setSeenIds] = useState(() => { try { return JSON.parse(safeStorage.get('aldaqqaq_seen_ads_v1') || '[]'); } catch { return []; } });
+  const [ringingBanner, setRingingBanner] = useState(null);
   const [themeMode, setThemeMode] = useState(() => safeStorage.get('aldaqqaq_parent_theme_v2') || 'beige');
   const toggleTheme = () => { const next = themeMode === 'beige' ? 'burgundy' : 'beige'; setThemeMode(next); safeStorage.set('aldaqqaq_parent_theme_v2', next); };
   const [isOnline, setIsOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : true);
@@ -283,6 +285,54 @@ export default function App() {
     setToast({ message, type, id: Date.now() });
     setTimeout(() => setToast((p) => (p && Date.now() - p.id >= 3200 ? null : p)), 3500);
   }, []);
+
+  const markAdSeen = useCallback(async (ad) => {
+    if (!ad) return;
+    setSeenIds((prev) => {
+      const next = prev.includes(ad.رقم_الإعلان) ? prev : [...prev, ad.رقم_الإعلان];
+      safeStorage.set('aldaqqaq_seen_ads_v1', JSON.stringify(next));
+      return next;
+    });
+    if (gasUrl && portalData?.student) {
+      try {
+        await apiPost(gasUrl, {
+          action: 'markAnnouncementSeen',
+          announcementId: ad.رقم_الإعلان,
+          studentId: portalData.student.رقم_الطالب,
+          studentName: portalData.student.الاسم_الكامل,
+          time: new Date().toTimeString().slice(0, 5),
+        });
+      } catch {}
+    }
+    showToast('تم تأكيد مشاهدة الإعلان وإشعار الإدارة ✓');
+  }, [gasUrl, portalData, showToast]);
+
+  // منبّه الدوام التلقائي قبل 30 دقيقة من موعد الحلقة
+  useEffect(() => {
+    if (!portalData?.student) return;
+    const checkSchedule = () => {
+      const st = portalData.student;
+      const daysStr = st.أيام_الدوام || portalData.halaqa?.أيام_الدوام || 'الأحد,الثلاثاء,الخميس';
+      const timeStr = cleanTimeLabel(st.وقت_الدوام || portalData.halaqa?.وقت_الدوام || '16:00') || '16:00';
+      const daysMap = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const todayAr = daysMap[new Date().getDay()];
+      if (!String(daysStr).includes(todayAr)) return;
+      const [hh, mm] = timeStr.split(':').map(Number);
+      if (isNaN(hh) || isNaN(mm)) return;
+      const now = new Date();
+      const diffMin = (hh * 60 + mm) - (now.getHours() * 60 + now.getMinutes());
+      const key = `aldaqqaq_ring_${todayStr()}_${timeStr}`;
+      if (diffMin > 0 && diffMin <= 30 && !safeStorage.get(key)) {
+        safeStorage.set(key, '1');
+        playReminderChime();
+        setRingingBanner(`🔔 تذكير الدوام: موعد حلقتك اليوم الساعة ${timeStr} (بقي ${diffMin} دقيقة)`);
+        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('موعد حلقة جامع الدقاق', { body: `بقي ${diffMin} دقيقة على موعد الحلقة (${timeStr})` }); } catch {}
+      }
+    };
+    checkSchedule();
+    const iv = setInterval(checkSchedule, 60000);
+    return () => clearInterval(iv);
+  }, [portalData]);
 
   const handleLogin = async (studentId, pin) => {
     setLoading(true);
@@ -381,7 +431,6 @@ export default function App() {
       <div dir="rtl" className="daqqaq-root daqqaq-pattern min-h-screen text-[#694926]">
         <style>{BRAND_STYLES}</style>
         <ParentLoginScreen onLogin={handleLogin} loading={loading} gasUrl={gasUrl} />
-        {showQrModal && <StudentQrPdfModal student={st} halaqaLabel={portalData.halaqa?.اسم_الحلقة || st.معرف_الحلقة} onClose={() => setShowQrModal(false)} />}
       {toast && <ToastBanner toast={toast} />}
       </div>
     );
@@ -1840,3 +1889,25 @@ function StudentSettingsView({ student, halaqaLabel, themeMode, onToggleTheme, o
     </div>
   );
 }
+
+class AppErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { hasError: false, msg: '' }; }
+  static getDerivedStateFromError(err) { return { hasError: true, msg: String(err?.message || err || '') }; }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div dir="rtl" className="min-h-screen flex items-center justify-center p-6 bg-[#F9F2E6] text-[#694926]">
+          <div className="max-w-md w-full bg-white rounded-3xl border-2 border-[#81383C] p-6 text-center space-y-4 shadow-xl">
+            <h2 className="text-lg font-extrabold text-[#81383C]">حدث خطأ مؤقت في عرض التطبيق</h2>
+            <p className="text-xs opacity-80">{this.state.msg}</p>
+            <button onClick={() => { try { localStorage.clear(); } catch {} window.location.reload(); }} style={{ backgroundColor: '#81383C', color: '#F9F2E6' }} className="w-full py-2.5 rounded-xl text-xs font-bold">
+              إعادة تشغيل التطبيق
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+export default function App() { return <AppErrorBoundary><StudentAppInner /></AppErrorBoundary>; }
