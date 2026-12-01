@@ -3,6 +3,7 @@
   "appName": "طالب جامع الدقاق",
   "webDir": "dist",
   "server": {
+    "url": "https://hmzah-kaakeh.github.io/daqqak-student/",
     "androidScheme": "https"
   }
 }
