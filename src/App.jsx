@@ -431,6 +431,7 @@ export default function App() {
             onOpenQr={() => setShowQrModal(true)}
             tasmee={portalData.التسميع_اليومي || []}
             attendance={portalData.الحضور_والصلوات || []}
+            behavior={portalData.السلوك_الشهري || []}
             announcements={portalData.الإعلانات || []}
             seenIds={seenIds}
             onMarkAdSeen={markAdSeen}
@@ -557,7 +558,7 @@ function ParentLoginScreen({ onLogin, loading, gasUrl }) {
 // ============================================================================
 // 1. شاشة الإنجاز الرئيسية (مطابقة لصفحة 16 في إحكام + برامج جامع الدقاق)
 // ============================================================================
-function AchievementView({ student, halaqa, onOpenQr, tasmee, attendance, announcements, seenIds, onMarkAdSeen, ringingBanner, onDismissRing, upcomingSabr, notifEnabled, onEnableNotif, onNavigate }) {
+function AchievementView({ student, halaqa, onOpenQr, tasmee, attendance, behavior = [], announcements, seenIds, onMarkAdSeen, ringingBanner, onDismissRing, upcomingSabr, notifEnabled, onEnableNotif, onNavigate }) {
   const [absenceModal, setAbsenceModal] = useState(null);
   const calcDaysLeft = (dateStr) => {
     if (!dateStr) return null;
@@ -797,7 +798,7 @@ function AchievementView({ student, halaqa, onOpenQr, tasmee, attendance, announ
       {/* رادار المراجعة وتنبيه النسيان (إذا مرّ أكثر من 14 يوماً دون مراجعة) */}
       {(() => {
         if (ajza < 1) return null;
-        const revs = (data.التسميع_اليومي || [])
+        const revs = (tasmee || [])
           .filter((t) => String(t.التصنيف || '').includes('مراجعة'))
           .sort((a, b) => String(b.التاريخ || '').localeCompare(String(a.التاريخ || '')));
         let daysSince = 99;
@@ -823,9 +824,9 @@ function AchievementView({ student, halaqa, onOpenQr, tasmee, attendance, announ
 
       {/* أوسمة وشارات الإنجاز التحفيزية */}
       {(() => {
-        const att = data.الحضور_والصلوات || [];
-        const tas = data.التسميع_اليومي || [];
-        const beh = data.السلوك_الشهري || [];
+        const att = attendance || [];
+        const tas = tasmee || [];
+        const beh = behavior || [];
         const presentCnt = att.filter((a) => a.حالة_الحضور === 'حاضر' || a.حالة_الحضور === 'متأخر').length;
         const attRate = att.length ? Math.round((presentCnt / att.length) * 100) : 0;
         const avgSc = tas.length ? Math.round(tas.reduce((s, t) => s + (Number(t.الدرجة) || 0), 0) / tas.length) : 0;
