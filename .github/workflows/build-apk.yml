@@ -32,6 +32,7 @@ jobs:
           done
       - name: Apply Custom Al-Daqqaq Launcher Icon
         run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for d in android/app/src/main/res/mipmap-*; do
             [ -d "$d" ] && cp public/icon-512.png "$d/ic_launcher.png" && cp public/icon-512.png "$d/ic_launcher_round.png" && cp public/icon-512.png "$d/ic_launcher_foreground.png" || true
           done
