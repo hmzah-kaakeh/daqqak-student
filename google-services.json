@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "779623450343",
+    "project_id": "aldaqqaq-mosque",
+    "storage_bucket": "aldaqqaq-mosque.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:779623450343:android:f3b693fa67a5647a3c0442",
+        "android_client_info": {
+          "package_name": "com.aldaqqaq.staff"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7hOcj38bD1lBTnrZH-fgAHgrgwBqW0Dc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:779623450343:android:b4998383cc13ff223c0442",
+        "android_client_info": {
+          "package_name": "com.aldaqqaq.student"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7hOcj38bD1lBTnrZH-fgAHgrgwBqW0Dc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
