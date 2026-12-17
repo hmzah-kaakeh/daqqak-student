@@ -84,7 +84,7 @@ jobs:
             "android.permission.CAMERA"; do
             grep -q "$PERM" "$MANIFEST" || sed -i "s|<application|<uses-permission android:name=\"$PERM\" />\n    <application|" "$MANIFEST"
           done
-          grep -q 'android:allowBackup="false"' "$MANIFEST" || sed -i 's|<application|<application android:allowBackup="false"|' "$MANIFEST"
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' "$MANIFEST"
           sed -i "s/versionCode [0-9]*/versionCode ${{ steps.ver.outputs.version_code }}/" android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${{ steps.ver.outputs.version_name }}\"/" android/app/build.gradle
       - name: Apply Custom Al-Daqqaq Launcher Icon
