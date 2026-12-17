@@ -862,6 +862,10 @@ function StudentAppInner() {
   const setActiveTab = useCallback((t) => { setActiveTabState(t); safeStorage.set(PARENT_TAB_KEY, t); }, []);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type, id: Date.now() });
+    setTimeout(() => setToast((p) => (p && Date.now() - p.id >= 3200 ? null : p)), 3500);
+  }, []);
   const [notifEnabled, setNotifEnabled] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [updateInfo, setUpdateInfo] = useState(null);
@@ -971,10 +975,6 @@ function StudentAppInner() {
     };
   }, [silentRefreshParent]);
 
-  const showToast = useCallback((message, type = 'success') => {
-    setToast({ message, type, id: Date.now() });
-    setTimeout(() => setToast((p) => (p && Date.now() - p.id >= 3200 ? null : p)), 3500);
-  }, []);
 
   const markAdSeen = useCallback(async (ad) => {
     if (!ad) return;
