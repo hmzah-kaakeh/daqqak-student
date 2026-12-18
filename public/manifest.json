@@ -1,6 +1,6 @@
 {
-  "name": "طالب جامع الدقاق",
-  "short_name": "طالب الدقاق",
+  "name": "طلاب الدقاق",
+  "short_name": "طلاب الدقاق",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

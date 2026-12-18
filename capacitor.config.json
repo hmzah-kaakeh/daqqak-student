@@ -1,6 +1,6 @@
 {
   "appId": "com.aldaqqaq.student",
-  "appName": "طالب جامع الدقاق",
+  "appName": "طلاب الدقاق",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
